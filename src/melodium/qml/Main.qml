@@ -318,32 +318,32 @@ Item {
                         x: 34; width: 136; height: parent.height; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
                         onPressed: e => volume.put((e.x - 6) / 124 * 100)
                         onPositionChanged: e => { if (pressed) volume.put((e.x - 6) / 124 * 100) }
-                        onWheel: e => volume.put(volume.target + (e.angleDelta.y > 0 ? 2 : -2))
+                        onWheel: e => volume.put(volume.target + (e.angleDelta.y > 0 ? 1 : -1) * settings.values.wheel)
                     }
                 }
             }
         }
 
-        Column {  // ---------- settings ----------
+        Rectangle {  // the settings are in the family's colours, not the cover's: they get their own ground
+            anchors.fill: parent; radius: 30; color: theme.colors.base; border { width: 1; color: theme.colors.border }
+            opacity: settingsPage.opacity; visible: opacity > 0
+        }
+        SettingsPage {  // ---------- settings ----------
             id: settingsPage
-            x: 26; y: 22; width: Math.min(420, parent.width - 52); spacing: 14
+            objectName: "settingsPage"
+            x: 26; y: 20; width: parent.width - 52; height: parent.height - 40; settingsCorner: 20
             visible: opacity > 0; opacity: root.panel ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 160 } }
-            Item {
-                width: parent.width; height: 34
-                Glyph {
-                    anchors.verticalCenter: parent.verticalCenter; text: "\uE72B"; color: backMouse.containsMouse ? root.accent : root.ink
-                    MouseArea { id: backMouse; objectName: "backButton"; anchors { fill: parent; margins: -10 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { root.panel = ""; root.forceActiveFocus() } }
-                }
-                Label { x: 34; anchors.verticalCenter: parent.verticalCenter; text: root.t.settings; font { pixelSize: 21; weight: Font.Bold } }
+            onBack: { root.panel = ""; root.forceActiveFocus() }
+            backButton: Glyph {
+                text: "\uE72B"; color: backMouse.containsMouse ? theme.colors.accent : theme.colors.text
+                MouseArea { id: backMouse; anchors { fill: parent; margins: -10 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: settingsPage.back() }
             }
-            Item {
-                width: parent.width; height: 26
-                visible: system.hosted  // the waves live on Corium's bar
-                Label { anchors { left: parent.left; right: wavesSwitch.left; rightMargin: 12; verticalCenter: parent.verticalCenter } text: root.t.waves; elide: Text.ElideRight }
-                Switch { id: wavesSwitch; objectName: "waves"; anchors.right: parent.right; on: settings.values.waves; onToggled: on => settings.write("waves", on) }
+            SettingsGroup {
+                title: root.t.player_settings
+                SettingSwitch { key: "waves"; visible: system.hosted; text: root.t.waves }  // the waves live on Corium's bar
+                SettingChoice { key: "wheel"; text: root.t.wheel; options: [1, 2, 5].map(n => ({ id: n, name: n + "" })) }
             }
-            GeneralSettings { width: parent.width }
         }
     }
 

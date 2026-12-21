@@ -3,5 +3,7 @@
   "tray_open": "Aç",
   "nothing": "Şu an bir şey çalmıyor",
   "muted": "Sessiz",
-  "waves": "Ses çalarken çubukta dalgalar"
+  "waves": "Ses çalarken çubukta dalgalar",
+  "player_settings": "Oynatıcı",
+  "wheel": "Seste tekerlek adımı"
 }

@@ -25,7 +25,7 @@ def place(anchor: QRect, screen: QRect) -> tuple[QRect, dict]:
 
 
 class Melodium(Module):
-    defaults: ClassVar[dict] = {"shortcut": "ctrl+alt+p", "waves": True}
+    defaults: ClassVar[dict] = {"shortcut": "ctrl+alt+p", "waves": True, "wheel": 2}
 
     def __init__(self, qt, manifest=None, folder=HERE, host=None, player=None) -> None:
         super().__init__(qt, manifest or Manifest.load(HERE / "module.json"), folder, host=host)

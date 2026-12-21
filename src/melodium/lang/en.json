@@ -3,5 +3,7 @@
   "tray_open": "Open",
   "nothing": "Nothing is playing right now",
   "muted": "Muted",
-  "waves": "Waves on the bar while sound plays"
+  "waves": "Waves on the bar while sound plays",
+  "player_settings": "Player",
+  "wheel": "Points per wheel step on the volume"
 }

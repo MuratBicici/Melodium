@@ -115,8 +115,8 @@ def test_the_window(tmp_path):
         window.grabWindow().save(sys.argv[1] + "/../../melodium-window.png") if "--save" in sys.argv else None
         click(window, named("gearButton"))
         events(0.4)
-        result["waves switch"] = named("waves").isVisible()
-        click(window, named("waves"))
+        result["waves switch"] = named("switch waves").isVisible()
+        click(window, named("switch waves"))
         result["waves after switch"] = [module.settings.get("waves"), sound.waves]
         root.dismiss()
         events(0.6)

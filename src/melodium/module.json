@@ -1,8 +1,10 @@
 {
   "id": "melodium",
   "name": "Melodium",
-  "version": "0.1.0",
-  "engine": "0.2.2",
+  "version": "0.2.0",
+  "engine": "0.3.0",
+  "update": "MuratBicici/Melodium",
+  "needs": ["comtypes", "winrt.system", "winrt.windows.foundation", "winrt.windows.foundation.collections", "winrt.windows.media", "winrt.windows.media.control", "winrt.windows.storage.streams"],
   "icon": "icon.png",
   "summary": {
     "en": "What is playing: cover, controls, the sound's waves on the bar",
