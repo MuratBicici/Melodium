@@ -10,7 +10,7 @@ from PySide6.QtGui import QColor, QImage
 from melodium.audio import BARS, Bars, Level, Sound
 from melodium.colors import blurred, palette
 from melodium.main import HEIGHT, WIDTH, place
-from melodium.media import app_name
+from melodium.media import Media, app_name
 from melodium.player import Player
 
 
@@ -159,3 +159,18 @@ def test_the_sound_loop_reads_only_what_is_looked_at():
     sound.stop()
     sound.join(2)
     assert not sound.is_alive()
+
+
+def test_stopping_the_media_thread_is_not_an_error(monkeypatch, caplog):
+    async def forever(self):
+        await self._wake.wait()
+
+    monkeypatch.setattr(Media, "_run", forever)
+    media = Media(lambda state: None)
+    media.start()
+    deadline = time.monotonic() + 5
+    while not (media.loop and media.loop.is_running()) and time.monotonic() < deadline:
+        time.sleep(0.01)
+    media.stop()
+    media.join(5)
+    assert not media.is_alive() and not caplog.records
