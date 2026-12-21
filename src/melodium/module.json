@@ -1,0 +1,17 @@
+{
+  "id": "melodium",
+  "name": "Melodium",
+  "version": "0.1.0",
+  "engine": "0.2.2",
+  "icon": "icon.png",
+  "summary": {
+    "en": "What is playing: cover, controls, the sound's waves on the bar",
+    "tr": "Çalan şarkı: kapak, denetim, çubukta sesin dalgaları"
+  },
+  "commands": ["show", "settings"],
+  "entry": "melodium.main:Melodium",
+  "bar": [
+    {"id": "waves-left", "qml": "qml/BarWaves.qml", "capsule": "center", "order": 40},
+    {"id": "waves-right", "qml": "qml/BarWavesRight.qml", "capsule": "center", "order": 60}
+  ]
+}
