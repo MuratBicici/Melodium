@@ -361,7 +361,7 @@ class Sound(threading.Thread):
         if WINDOWS:
             com()
         failed: set[str] = set()
-        speakers = None
+        speakers, failures = None, 0
         level, heard, quiet = Level(), 0.0, True
         while not self._stopped:
             try:
@@ -405,10 +405,14 @@ class Sound(threading.Thread):
                     self._wake.wait(30)
                 self._wake.clear()
                 failed.clear()
+                failures = 0
             except Exception as error:  # noqa: BLE001  (no device, a device that went away: try again in a moment)
                 if type(error).__name__ not in failed:
                     failed.add(type(error).__name__)
                     log.warning("The sound could not be read: %s: %s", type(error).__name__, error)
                 speakers = None
+                failures += 1
+                if failures == 2:  # not a device changing over: no volume to show, rather than what was true before
+                    self.publish("volume", (-1, False))
                 self._wake.wait(2)
                 self._wake.clear()

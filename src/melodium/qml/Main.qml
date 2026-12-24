@@ -124,7 +124,7 @@ Item {
         id: card
         objectName: "card"
         x: 10; width: parent.width - 20; height: parent.height - 12
-        y: root.fromBottom ? 6 + (1 - root.shown) * 46 : 6 - (1 - root.shown) * 46
+        y: root.fromBottom ? 4 + (1 - root.shown) * 46 : 8 - (1 - root.shown) * 46
         opacity: Math.min(1, root.shown * 1.3); scale: 0.94 + 0.06 * root.shown
         transformOrigin: root.fromBottom ? Item.Bottom : Item.Top
         MouseArea { anchors.fill: parent }
@@ -161,23 +161,23 @@ Item {
             objectName: "gearButton"
             anchors { right: parent.right; top: parent.top; margins: 14 }
             width: 34; height: 34; radius: gearMouse.containsMouse ? 11 : 17; z: 2
-            visible: !root.panel
+            visible: settingsPage.opacity < 1; enabled: !root.panel  // the settings' ground fades in over it
             color: root.alpha(root.ink, gearMouse.containsMouse ? 0.16 : 0)
             Behavior on radius { NumberAnimation { duration: 180 } }
             Glyph { anchors.centerIn: parent; text: "\uE713"; font.pixelSize: 14; color: gearMouse.containsMouse ? root.accent : root.muted }
             MouseArea { id: gearMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { root.panel = "settings"; root.forceActiveFocus() } }
         }
 
-        Words { anchors.centerIn: parent; visible: !root.there && !root.panel; text: root.t.nothing; font.pixelSize: 16; color: root.muted }
+        Words { anchors.centerIn: parent; visible: !root.there && settingsPage.opacity < 1; text: root.t.nothing; font.pixelSize: 16; color: root.muted }
 
         Item {
             anchors { fill: parent; margins: 26 }
-            visible: root.there && !root.panel
+            visible: root.there && settingsPage.opacity < 1; enabled: !root.panel
             Item {
                 id: cover
                 objectName: "cover"
                 width: 188; height: 188
-                transform: Translate { x: -root.late(0) * 60 }
+                transform: Translate { x: -root.late(0) * 22 }  // not past the card's edge
                 opacity: 1 - root.late(0)
                 scale: 0.93 + 0.05 * root.live + 0.02 * root.bass
                 Repeater {  // two rings that breathe with the bass
@@ -191,12 +191,12 @@ Item {
                     }
                 }
                 Rectangle { anchors.fill: parent; radius: 20; color: root.hover; Glyph { anchors.centerIn: parent; visible: !root.s.cover; text: "\uE8D6"; font.pixelSize: 52; color: root.accent } }
-                Image { anchors.fill: parent; source: root.there ? (root.s.cover || "") : ""; asynchronous: true; mipmap: true }
+                Image { anchors.fill: parent; source: root.there ? (root.s.cover || "") : ""; asynchronous: true; mipmap: true; retainWhileLoading: true }
             }
             Item {
                 anchors { left: cover.right; leftMargin: 30; right: parent.right; rightMargin: 30; top: parent.top }
                 height: 188
-                transform: Translate { x: root.late(1) * 60 }
+                transform: Translate { x: root.late(1) * 24 }
                 opacity: 1 - root.late(1)
                 Words { id: title; objectName: "title"; y: 4; width: parent.width; text: root.s.title || ""; font { pixelSize: 29; weight: Font.Bold } }
                 Words { anchors.top: title.bottom; anchors.topMargin: 1; width: parent.width; text: root.s.artist || ""; font.pixelSize: 16; color: root.accent }
@@ -218,8 +218,8 @@ Item {
                 id: timeline
                 anchors { left: parent.left; right: parent.right; top: cover.bottom; topMargin: 18 }
                 height: 28; opacity: (1 - root.late(2)) * ((root.s.length || 0) > 0 ? 1 : 0)
-                Words { id: gone; anchors.verticalCenter: parent.verticalCenter; width: 46; text: root.clock(root.position); font.pixelSize: 13; color: root.muted }
-                Words { id: total; anchors { right: parent.right; verticalCenter: parent.verticalCenter } width: 46; horizontalAlignment: Text.AlignRight; text: root.clock(root.s.length || 0); font.pixelSize: 13; color: root.muted }
+                Words { id: gone; anchors.verticalCenter: parent.verticalCenter; width: Math.max(46, implicitWidth + 6); text: root.clock(root.position); font.pixelSize: 13; color: root.muted }
+                Words { id: total; anchors { right: parent.right; verticalCenter: parent.verticalCenter } width: Math.max(46, implicitWidth + 6); horizontalAlignment: Text.AlignRight; text: root.clock(root.s.length || 0); font.pixelSize: 13; color: root.muted }
                 Sharp {
                     id: wave
                     objectName: "wave"
@@ -260,7 +260,10 @@ Item {
                 height: 54; opacity: 1 - root.late(3)
                 transform: Translate { y: root.late(3) * 26 }
                 ListView {  // the apps playing: one is shown and steered
+                    id: appList
                     objectName: "apps"
+                    currentIndex: (root.s.apps || []).findIndex(a => a.id === root.s.app)  // keeps it in sight
+                    highlightMoveDuration: 220
                     anchors { left: parent.left; right: buttons.left; rightMargin: 18; verticalCenter: parent.verticalCenter }
                     height: 36; orientation: ListView.Horizontal; spacing: 6; clip: true; boundsBehavior: Flickable.StopAtBounds
                     model: root.s.apps || []
@@ -269,6 +272,7 @@ Item {
                         required property var modelData
                         readonly property bool chosen: modelData.id === root.s.app
                         objectName: "app " + modelData.name
+                        opacity: Math.max(0.25, Math.min(1, 1 - (x + width - appList.contentX - appList.width) / 24, 1 - (appList.contentX - x) / 24))  // one that is cut off is faint
                         height: 36; width: chipRow.width + 26; radius: chipMouse.containsMouse && !chosen ? 12 : 18
                         color: chosen ? root.alpha(root.accent, 0.26) : root.alpha(root.ink, chipMouse.containsMouse ? 0.16 : 0.07)
                         border { width: chosen ? 1.5 : 0; color: root.accent }
@@ -292,7 +296,7 @@ Item {
                 Item {  // the main volume
                     id: volume
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-                    width: 214; height: 40
+                    width: 214; height: 40; enabled: player.volume >= 0; opacity: enabled ? 1 : 0.45
                     property real target: Math.max(0, player.volume)
                     property real drawn: target
                     property bool mine: false     // the user moves it: what Windows says waits a moment
@@ -311,7 +315,7 @@ Item {
                         Behavior on height { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
                         Rectangle { height: parent.height; radius: height / 2; width: height + (parent.width - height) * volume.drawn / 100; color: player.muted ? root.alpha(root.ink, 0.4) : root.accent }
                     }
-                    Words { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: player.muted ? root.t.muted : Math.round(volume.drawn) + "%"; font.pixelSize: 13 }
+                    Words { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: player.volume < 0 ? "–" : player.muted ? root.t.muted : root.t.percent.replace("{value}", Math.round(volume.drawn)); font.pixelSize: 13 }
                     MouseArea {
                         id: volumeMouse
                         objectName: "volume"
@@ -335,10 +339,6 @@ Item {
             visible: opacity > 0; opacity: root.panel ? 1 : 0
             Behavior on opacity { NumberAnimation { duration: 160 } }
             onBack: { root.panel = ""; root.forceActiveFocus() }
-            backButton: Glyph {
-                text: "\uE72B"; color: backMouse.containsMouse ? theme.colors.accent : theme.colors.text
-                MouseArea { id: backMouse; anchors { fill: parent; margins: -10 } hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: settingsPage.back() }
-            }
             SettingsGroup {
                 title: root.t.player_settings
                 SettingSwitch { key: "waves"; visible: system.hosted; text: root.t.waves }  // the waves live on Corium's bar

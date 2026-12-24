@@ -94,6 +94,7 @@ def test_the_window(tmp_path):
         result["empty"] = [i.property("text") for i in tree(root) if i.isVisible() and i.property("text") == "Şu an bir şey çalmıyor"]
         result["watching"] = [media.fast, sound.watching]
         player._from_media.emit(song)
+        player._from_sound.emit("volume", (40, False))
         events(1.2)
         result["title"] = named("title").property("text")
         result["cover shown"] = named("cover").isVisible()
