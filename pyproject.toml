@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "melodium"
-version = "0.2.2"
+version = "0.2.3"
 description = "What is playing: cover, controls, the sound's waves on the bar"
 readme = "README.md"
 license = "MIT"

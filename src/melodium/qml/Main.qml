@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 import Ium
 
 // Melodium: what is playing. The cover, its name, the sound's bars, a wave that is also the position, the buttons, the volume.
@@ -259,12 +260,31 @@ Item {
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
                 height: 54; opacity: 1 - root.late(3)
                 transform: Translate { y: root.late(3) * 26 }
+                Item {  // more apps than fit melt away at the side where they go on
+                    id: appMask
+                    anchors.fill: appList; visible: false; layer.enabled: appList.longer
+                    readonly property real soft: Math.min(0.3, 36 / Math.max(1, width))
+                    Rectangle {
+                        anchors.fill: parent
+                        gradient: Gradient {
+                            orientation: Gradient.Horizontal
+                            GradientStop { position: 0; color: Qt.rgba(1, 1, 1, 1 - Math.max(0, Math.min(1, (appList.contentX - appList.originX) / 20))) }
+                            GradientStop { position: appMask.soft; color: "white" }
+                            GradientStop { position: 1 - appMask.soft; color: "white" }
+                            GradientStop { position: 1; color: Qt.rgba(1, 1, 1, 1 - Math.max(0, Math.min(1, (appList.originX + appList.contentWidth - appList.width - appList.contentX) / 20))) }
+                        }
+                    }
+                }
                 ListView {  // the apps playing: one is shown and steered
                     id: appList
                     objectName: "apps"
                     currentIndex: (root.s.apps || []).findIndex(a => a.id === root.s.app)  // keeps it in sight
                     highlightMoveDuration: 220
-                    anchors { left: parent.left; right: buttons.left; rightMargin: 18; verticalCenter: parent.verticalCenter }
+                    function whole(n) { return Math.round(n * Screen.devicePixelRatio) / Screen.devicePixelRatio }  // on whole pixels, or the layer is blurred
+                    readonly property bool longer: contentWidth > width + 1
+                    layer.enabled: longer
+                    layer.effect: MultiEffect { maskEnabled: true; maskSource: appMask; maskThresholdMin: 0.5; maskSpreadAtMin: 1 }
+                    y: whole((parent.height - height) / 2); width: whole(buttons.x - 18)
                     height: 36; orientation: ListView.Horizontal; spacing: 6; clip: true; boundsBehavior: Flickable.StopAtBounds
                     model: root.s.apps || []
                     delegate: Rectangle {
@@ -272,7 +292,6 @@ Item {
                         required property var modelData
                         readonly property bool chosen: modelData.id === root.s.app
                         objectName: "app " + modelData.name
-                        opacity: Math.max(0.25, Math.min(1, 1 - (x + width - appList.contentX - appList.width) / 24, 1 - (appList.contentX - x) / 24))  // one that is cut off is faint
                         height: 36; width: chipRow.width + 26; radius: chipMouse.containsMouse && !chosen ? 12 : 18
                         color: chosen ? root.alpha(root.accent, 0.26) : root.alpha(root.ink, chipMouse.containsMouse ? 0.16 : 0.07)
                         border { width: chosen ? 1.5 : 0; color: root.accent }

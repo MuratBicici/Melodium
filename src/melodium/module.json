@@ -1,7 +1,7 @@
 {
   "id": "melodium",
   "name": "Melodium",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "engine": "0.3.4",
   "update": "MuratBicici/Melodium",
   "needs": ["comtypes", "winrt.system", "winrt.windows.foundation", "winrt.windows.foundation.collections", "winrt.windows.media", "winrt.windows.media.control", "winrt.windows.storage.streams"],

@@ -1,6 +1,6 @@
-; iscc /DVersion=0.2.2 packaging\melodium.iss   (after PyInstaller)
+; iscc /DVersion=0.2.3 packaging\melodium.iss   (after PyInstaller)
 #ifndef Version
-  #define Version "0.2.2"
+  #define Version "0.2.3"
 #endif
 
 [Setup]
