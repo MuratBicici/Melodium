@@ -1,4 +1,4 @@
 {
-  "en": "The cover and the title stay inside the card when the window opens. Without a sound device no old volume is shown.",
-  "tr": "Pencere açılırken kapak ve başlık kartın içinde kalıyor. Ses aygıtı yokken eski ses düzeyi gösterilmiyor."
+  "en": "Removing or updating it on its own waits until it has really closed, so nothing of it stays behind.",
+  "tr": "Tek başına kurulu olan kaldırılırken ve güncellenirken gerçekten kapanması bekleniyor, geride dosya kalmıyor."
 }
