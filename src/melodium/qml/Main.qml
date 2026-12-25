@@ -165,8 +165,8 @@ Item {
             visible: settingsPage.opacity < 1; enabled: !root.panel  // the settings' ground fades in over it
             color: root.alpha(root.ink, gearMouse.containsMouse ? 0.16 : 0)
             Behavior on radius { NumberAnimation { duration: 180 } }
-            Glyph { anchors.centerIn: parent; text: "\uE713"; font.pixelSize: 14; color: gearMouse.containsMouse ? root.accent : root.muted }
-            MouseArea { id: gearMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { root.panel = "settings"; root.forceActiveFocus() } }
+            Icon { id: gearIcon; anchors { centerIn: parent; alignWhenCentered: false } name: "settings"; size: 18; color: gearMouse.containsMouse ? root.accent : root.muted }
+            MouseArea { id: gearMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { root.panel = "settings"; root.forceActiveFocus() } onContainsMouseChanged: gearIcon.turn(containsMouse) }
         }
 
         Words { anchors.centerIn: parent; visible: !root.there && settingsPage.opacity < 1; text: root.t.nothing; font.pixelSize: 16; color: root.muted }
